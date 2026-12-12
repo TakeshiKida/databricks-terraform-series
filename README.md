@@ -22,6 +22,9 @@ Qiita の連載「Databricks×Terraform（AWS編）」のサンプルコード�
 ## このブランチ（第1回）の内容
 
 ```text
+.github/
+└── workflows/
+    └── terraform-plan.yml            # plan を実行するワークフロー（手動実行のみ。自動では動かない）
 terraform/
 └── envs/
     └── account/                      # アカウント共通

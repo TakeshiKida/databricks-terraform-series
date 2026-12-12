@@ -1,0 +1,59 @@
+# Terraform の plan を実行するワークフロー（サンプル）
+#
+# 自動では動きません。トリガーを手動実行（workflow_dispatch）だけにしています。
+# プッシュやプルリクエストで動かしたい場合は、下の on: を書き換えてください。
+#
+# 動かす前に、リポジトリの Settings で次を用意します。
+#   - Environment「prod」
+#   - Variables
+#       DATABRICKS_CLIENT_ID    : サービスプリンシパルのアプリケーション ID
+#       DATABRICKS_ACCOUNT_ID   : Databricks のアカウント ID
+#       DATABRICKS_WORKSPACE_URL: ワークスペースの URL
+#       OIDC_SUBJECT            : フェデレーションポリシーの subject（GITHUB_ で始まる名前は使えない）
+#       AWS_ROLE_ARN            : state 用の S3 バケットを読み書きできる IAM ロール
+# いずれも秘密情報ではないので、Secrets ではなく Variables に置けます。
+
+name: terraform-plan
+
+on:
+  workflow_dispatch:
+  # プルリクエストで動かす場合の例
+  # pull_request:
+  #   paths:
+  #     - "terraform/**"
+
+permissions:
+  id-token: write # OIDC トークンの発行に必要
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    environment: prod # フェデレーションポリシーの subject と一致させる
+    defaults:
+      run:
+        working-directory: terraform/envs/account
+    env:
+      # Databricks：シークレットなしで認証する
+      DATABRICKS_AUTH_TYPE: github-oidc
+      DATABRICKS_CLIENT_ID: ${{ vars.DATABRICKS_CLIENT_ID }} # サービスプリンシパルのアプリケーション ID
+      # Terraform の変数
+      TF_VAR_databricks_account_id: ${{ vars.DATABRICKS_ACCOUNT_ID }}
+      TF_VAR_workspace_url: ${{ vars.DATABRICKS_WORKSPACE_URL }}
+      TF_VAR_github_subject: ${{ vars.OIDC_SUBJECT }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # state を置く S3 バケットにアクセスするための認証（こちらも OIDC）
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-northeast-1
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+
+      - run: terraform init -input=false
+
+      - run: terraform plan -input=false
