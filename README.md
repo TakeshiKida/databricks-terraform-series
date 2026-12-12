@@ -26,7 +26,7 @@ terraform/
         ├── backend.tf                # state の置き場所（S3）
         ├── variables.tf
         ├── groups.tf                 # 最初の一歩：グループを1つ作る
-        ├── federation_policy.tf      # 2つ目以降のサービスプリンシパルとフェデレーションポリシー
+        ├── service_principals.tf     # 2つ目以降のサービスプリンシパルとフェデレーションポリシー
         └── terraform.tfvars.example
 ```
 
