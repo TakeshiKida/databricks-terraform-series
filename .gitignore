@@ -1,0 +1,21 @@
+# Terraform の作業ディレクトリ
+.terraform/
+
+# state（シークレットが平文で入ることがある）
+*.tfstate
+*.tfstate.*
+
+# 変数ファイル（サンプルだけコミットする）
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# その他
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
