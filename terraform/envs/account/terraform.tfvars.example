@@ -1,0 +1,4 @@
+# terraform.tfvars にコピーして、自分の環境の値に置き換える（値はすべてダミー）
+databricks_account_id = "12345678-90ab-cdef-1234-567890abcdef"
+workspace_url         = "https://dbc-xxxxxxxx-xxxx.cloud.databricks.com"
+github_subject        = "repo:my-org@123456/my-repo@456789:environment:prod"
