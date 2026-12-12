@@ -49,3 +49,7 @@ terraform plan
 
 - アカウント ID、ワークスペースの URL、バケット名などはすべてダミーです。自分の環境の値に置き換えてください。
 - `terraform.tfvars` と state ファイルはコミットしないでください（`.gitignore` で除外しています）。
+
+## ライセンス
+
+[MIT License](LICENSE) です。自由に使ってください。
